@@ -1,4 +1,4 @@
-# OpenAPI generation loses query DTO structure and collapses Zod DTO bodies to `string`
+# OpenAPI generation keeps `arg0`, lowers Zod schemas incorrectly, and misses discriminators
 
 ## Summary
 
@@ -14,8 +14,8 @@ Using the published packages:
 the current OpenAPI output reproduces three related issues:
 
 1. object-style `@Query()` DTOs become a single query parameter named `arg0`
-2. discriminated-union request bodies collapse to `{ "type": "string" }`
-3. DTO-backed schemas are missing from `components.schemas`
+2. Zod schema lowering is incorrect for `optional` and `literal`
+3. discriminated unions are emitted without `discriminator`
 
 ## Reproduction
 
@@ -55,28 +55,55 @@ Generated output:
   "name": "arg0",
   "in": "query",
   "schema": {
-    "type": "string"
+    "$ref": "#/components/schemas/SearchQueryDto"
   }
 }
 ```
 
-Instead of flattening the DTO into multiple query params (or at minimum preserving the DTO schema shape), the query object becomes a single anonymous parameter.
+Instead of flattening the DTO into multiple query params, the query object becomes a single anonymous parameter.
 
-### 2. Discriminated-union body collapses to `string`
+### 2. Zod schema lowering is incorrect
 
-Generated request body schema:
+Generated component schemas show two wrong behaviors:
 
 ```json
 {
-  "type": "string"
+  "SearchQueryDto": {
+    "properties": {
+      "page": {
+        "type": "string"
+      }
+    },
+    "required": ["keyword", "page"]
+  },
+  "ProviderBodyDto": {
+    "oneOf": [
+      {
+        "properties": {
+          "providerKind": {
+            "enum": [null]
+          }
+        }
+      }
+    ]
+  }
 }
 ```
 
-This loses the union structure entirely.
+- `z.number().optional()` becomes `type: string` and is marked required
+- `z.literal(...)` values degrade to `null`
 
-### 3. DTO schemas are missing from `components.schemas`
+### 3. Discriminated union is missing `discriminator`
 
-`components.schemas` is not emitted for the DTOs used in the repro, so there is no reusable schema component for either the query DTO or the body DTO.
+`ProviderBodyDto` is emitted as `oneOf`, but without:
+
+```json
+{
+  "discriminator": {
+    "propertyName": "providerKind"
+  }
+}
+```
 
 ## Expected behavior
 
@@ -89,27 +116,29 @@ Either:
 or, if flattening is not supported yet:
 
 - preserve enough metadata that the generated parameter is not named `arg0`
-- preserve the DTO object schema instead of degrading to `string`
+- preserve object query fields in a usable way
 
-### For Zod-backed discriminated-union body DTOs
+### For Zod-backed schemas generally
 
-The generated schema should retain the object/union structure, ideally with:
+- `optional` should remain optional
+- scalar field types should remain correct
+- `literal` values should remain intact
+
+### For discriminated unions
+
+The generated schema should retain:
 
 - `oneOf`
-- discriminator property information
-- literal discriminator values preserved
-
-### For DTO-backed schemas generally
-
-The DTO schemas should appear under `components.schemas` so body/query schemas can be referenced consistently.
+- `discriminator.propertyName`
+- correct literal discriminator values
 
 ## Why these three issues seem related
 
 They all suggest that the current parameter/body metadata collected by Tsuki is not being preserved strongly enough when lowering into OpenAPI:
 
 - query DTO shape is lost
-- body DTO shape is lost
-- schema component registration is missing
+- body DTO lowering is partially incorrect
+- discriminator metadata is lost
 
 So this may be one root problem expressed in multiple places rather than three completely unrelated bugs.
 
@@ -131,18 +160,15 @@ Current report output:
         "name": "arg0",
         "in": "query",
         "schema": {
-          "type": "string"
+          "$ref": "#/components/schemas/SearchQueryDto"
         }
       }
     ]
   },
-  "issue2_discriminatedUnionBodyCollapsesToString": {
-    "reproduced": true,
-    "requestBodySchema": {
-      "type": "string"
-    }
+  "issue2_zodSchemaLoweringIsBroken": {
+    "reproduced": true
   },
-  "issue3_dtoSchemasMissingFromComponents": {
+  "issue3_discriminatedUnionMissingDiscriminator": {
     "reproduced": true
   }
 }

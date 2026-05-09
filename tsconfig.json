@@ -10,6 +10,8 @@
     "strict": true,
     "noImplicitAny": false,
     "declaration": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
     "removeComments": true,
     "sourceMap": true,
     "allowSyntheticDefaultImports": true,

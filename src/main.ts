@@ -72,21 +72,36 @@ const document = createOpenApiDocument(DemoModule, {
 const searchParameters = document.paths['/demo/search']?.get?.parameters ?? []
 const providerRequestSchema = document.paths['/demo/providers']?.post?.requestBody?.content?.['application/json']?.schema
 const componentsSchemas = document.components?.schemas
+const searchQueryComponent = componentsSchemas?.SearchQueryDto as
+  | { properties?: Record<string, { type?: string }>; required?: string[] }
+  | undefined
+const providerBodyComponent = componentsSchemas?.ProviderBodyDto as
+  | {
+      oneOf?: Array<{ properties?: Record<string, { enum?: unknown[] }> }>
+      discriminator?: { propertyName?: string }
+    }
+  | undefined
 
 const report = {
   issue1_queryObjectBecomesArg0: {
     reproduced:
       searchParameters[0]?.name === 'arg0'
-      && JSON.stringify(searchParameters[0]?.schema) === JSON.stringify({ type: 'string' }),
+      && JSON.stringify(searchParameters[0]?.schema) === JSON.stringify({ $ref: '#/components/schemas/SearchQueryDto' }),
     parameters: searchParameters,
   },
-  issue2_discriminatedUnionBodyCollapsesToString: {
-    reproduced: JSON.stringify(providerRequestSchema) === JSON.stringify({ type: 'string' }),
+  issue2_zodSchemaLoweringIsBroken: {
+    reproduced:
+      searchQueryComponent?.properties?.page?.type === 'string'
+      && Boolean(searchQueryComponent?.required?.includes('page'))
+      && JSON.stringify(providerBodyComponent?.oneOf?.[0]?.properties?.providerKind?.enum) === JSON.stringify([null])
+      && JSON.stringify(providerBodyComponent?.oneOf?.[1]?.properties?.providerKind?.enum) === JSON.stringify([null]),
     requestBodySchema: providerRequestSchema,
+    searchQueryComponent,
+    providerBodyComponent,
   },
-  issue3_dtoSchemasMissingFromComponents: {
-    reproduced: componentsSchemas === undefined,
-    componentsSchemas,
+  issue3_discriminatedUnionMissingDiscriminator: {
+    reproduced: providerBodyComponent?.discriminator === undefined,
+    discriminator: providerBodyComponent?.discriminator,
   },
 }
 

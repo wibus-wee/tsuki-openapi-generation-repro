@@ -6,18 +6,93 @@
         "name": "arg0",
         "in": "query",
         "schema": {
-          "type": "string"
+          "$ref": "#/components/schemas/SearchQueryDto"
         }
       }
     ]
   },
-  "issue2_discriminatedUnionBodyCollapsesToString": {
+  "issue2_zodSchemaLoweringIsBroken": {
     "reproduced": true,
     "requestBodySchema": {
-      "type": "string"
+      "$ref": "#/components/schemas/ProviderBodyDto"
+    },
+    "searchQueryComponent": {
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "keyword",
+        "page"
+      ]
+    },
+    "providerBodyComponent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "providerKind": {
+              "type": "string",
+              "enum": [
+                null
+              ]
+            },
+            "config": {
+              "type": "object",
+              "properties": {
+                "baseUrl": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "baseUrl",
+                "model"
+              ]
+            }
+          },
+          "required": [
+            "providerKind",
+            "config"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "providerKind": {
+              "type": "string",
+              "enum": [
+                null
+              ]
+            },
+            "config": {
+              "type": "object",
+              "properties": {
+                "agentId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "agentId"
+              ]
+            }
+          },
+          "required": [
+            "providerKind",
+            "config"
+          ]
+        }
+      ]
     }
   },
-  "issue3_dtoSchemasMissingFromComponents": {
+  "issue3_discriminatedUnionMissingDiscriminator": {
     "reproduced": true
   }
 }

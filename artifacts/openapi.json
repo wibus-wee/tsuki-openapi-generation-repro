@@ -33,7 +33,7 @@
             "name": "arg0",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/SearchQueryDto"
             }
           }
         ],
@@ -59,7 +59,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "string"
+                "$ref": "#/components/schemas/ProviderBodyDto"
               }
             }
           }
@@ -72,6 +72,85 @@
         "x-module": "DemoModule",
         "x-controller": "DemoController",
         "x-handler": "createProvider"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SearchQueryDto": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword",
+          "page"
+        ]
+      },
+      "ProviderBodyDto": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "providerKind": {
+                "type": "string",
+                "enum": [
+                  null
+                ]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "baseUrl": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseUrl",
+                  "model"
+                ]
+              }
+            },
+            "required": [
+              "providerKind",
+              "config"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "providerKind": {
+                "type": "string",
+                "enum": [
+                  null
+                ]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "agentId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "agentId"
+                ]
+              }
+            },
+            "required": [
+              "providerKind",
+              "config"
+            ]
+          }
+        ]
       }
     }
   },
