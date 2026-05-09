@@ -1,0 +1,23 @@
+{
+  "issue1_queryObjectBecomesArg0": {
+    "reproduced": true,
+    "parameters": [
+      {
+        "name": "arg0",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  "issue2_discriminatedUnionBodyCollapsesToString": {
+    "reproduced": true,
+    "requestBodySchema": {
+      "type": "string"
+    }
+  },
+  "issue3_dtoSchemasMissingFromComponents": {
+    "reproduced": true
+  }
+}

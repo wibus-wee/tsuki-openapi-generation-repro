@@ -1,0 +1,24 @@
+{
+  "name": "openapi-123-repro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tsuki-hono/common": "0.0.2",
+    "@tsuki-hono/openapi": "0.0.2",
+    "hono": "4.12.12",
+    "reflect-metadata": "0.2.2",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.2",
+    "tsx": "^4.20.6",
+    "typescript": "^6.0.2"
+  },
+  "overrides": {
+    "zod": "4.3.6"
+  }
+}

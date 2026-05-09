@@ -1,0 +1,110 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Repro API",
+    "version": "0.0.0"
+  },
+  "tags": [
+    {
+      "name": "Demo",
+      "description": "Demo module routes",
+      "x-module": "DemoModule",
+      "x-module-path": [
+        "DemoModule"
+      ]
+    },
+    {
+      "name": "Demo",
+      "description": "DemoController controller routes",
+      "x-module": "DemoModule",
+      "x-controller": "DemoController"
+    }
+  ],
+  "paths": {
+    "/demo/search": {
+      "get": {
+        "summary": "search",
+        "operationId": "DemoController_search",
+        "tags": [
+          "Demo"
+        ],
+        "parameters": [
+          {
+            "name": "arg0",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "x-module": "DemoModule",
+        "x-controller": "DemoController",
+        "x-handler": "search"
+      }
+    },
+    "/demo/providers": {
+      "post": {
+        "summary": "createProvider",
+        "operationId": "DemoController_createProvider",
+        "tags": [
+          "Demo"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        },
+        "x-module": "DemoModule",
+        "x-controller": "DemoController",
+        "x-handler": "createProvider"
+      }
+    }
+  },
+  "x-modules": [
+    {
+      "name": "Demo",
+      "path": [
+        "Demo"
+      ],
+      "controllers": [
+        {
+          "name": "Demo",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/demo/search",
+              "operationId": "DemoController_search",
+              "tags": [
+                "Demo"
+              ]
+            },
+            {
+              "method": "POST",
+              "path": "/demo/providers",
+              "operationId": "DemoController_createProvider",
+              "tags": [
+                "Demo"
+              ]
+            }
+          ]
+        }
+      ],
+      "children": []
+    }
+  ]
+}
